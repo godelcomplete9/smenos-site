@@ -757,7 +757,7 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
 /* ---------- Quiénes somos ---------- */
 .about-grid { display: grid; gap: 44px; }
 .about p { color: var(--ink-2); max-width: 56ch; }
-.contact-list { list-style: none; padding: 0; margin: 28px 0 0; border-top: 1px solid var(--line); }
+.contact-list { list-style: none; padding: 0; margin: 28px 0 0; border-top: 1px solid var(--line); max-width: 620px; }
 .contact-list li { border-bottom: 1px solid var(--line); }
 .contact-list a {
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
@@ -767,22 +767,6 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
 .c-label { font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--cenote); }
 .c-value { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
 
-.repos h3 { font-size: 1.8rem; }
-.repos-intro { font-size: .95rem; }
-.repo-list { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
-.repo-list a {
-  display: grid; grid-template-columns: 1fr auto; gap: 4px 14px;
-  padding: 16px 18px;
-  border: 1px solid var(--line); border-radius: 12px;
-  background: #FBF9F4;
-  text-decoration: none;
-  transition: border-color .2s, transform .2s var(--ease);
-}
-.repo-list a:hover { border-color: var(--ink); transform: translateY(-2px); }
-.repo-name { font-weight: 800; overflow-wrap: anywhere; }
-.repo-stars { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
-.repo-stars::before { content: "★ "; color: var(--cenote); }
-.repo-desc { grid-column: 1 / -1; font-size: .92rem; color: var(--ink-2); }
 
 /* ---------- Footer ---------- */
 .site-footer { background: var(--ink); color: var(--paper); padding: 56px 0; }
@@ -865,7 +849,6 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
   .price .amount { font-size: 2.1rem; }
   .plan-featured { transform: translateY(-12px); }
   .faq-grid { grid-template-columns: .8fr 1.2fr; gap: 64px; }
-  .about-grid { grid-template-columns: 1.1fr .9fr; gap: 80px; }
   .footer-inner { grid-template-columns: 1fr auto; align-items: end; }
   .footer-meta { grid-column: 1 / -1; }
 }

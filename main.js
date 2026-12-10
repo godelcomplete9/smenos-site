@@ -101,18 +101,6 @@ const CONFIG = {
     },
   ],
 
-  // Repos públicos de IA. Estrellas reales al 5 de diciembre de 2026; actualízalas aquí
-  // (gh repo list godelcomplete9 --json name,stargazerCount).
-  repos: [
-    { name: 'deepsearch-academic', stars: 187,
-      desc: 'Búsqueda profunda con más de 1,000 referencias, inferencia local y generación de reportes.' },
-    { name: 'open-deepthink', stars: 155,
-      desc: 'Motor multiagente para razonamiento largo, destilación de datos y ciberseguridad.' },
-    { name: 'spin-rag', stars: 11,
-      desc: 'Técnica de búsqueda en documentos para reconstruir registros de negocio dañados.' },
-    { name: 'colibri-ling-flash-3.0', stars: 0,
-      desc: 'Corre modelos de IA grandes en el equipo que ya tienes: C puro, sin dependencias.' },
-  ],
 };
 
 /* ==========================================================
@@ -454,24 +442,6 @@ function setupDemo() {
 }
 
 /* ==========================================================
-   Repos de GitHub
-   ========================================================== */
-function setupRepos() {
-  const list = $('#repo-list');
-  const block = $('#repos-block');
-  if (!list) return;
-  if (!CONFIG.repos.length || !CONFIG.contact.github) { block.hidden = true; return; }
-  const user = CONFIG.contact.github;
-  list.innerHTML = CONFIG.repos.map((r) => `
-    <li><a href="https://github.com/${user}/${r.name}" target="_blank" rel="noopener">
-      <span class="repo-name">${r.name}</span>
-      <span class="repo-stars" data-repo="${r.name}"><span class="sr-only">Estrellas: </span>${fmtInt.format(r.stars)}</span>
-      <span class="repo-desc">${r.desc}</span>
-    </a></li>`).join('');
-
-}
-
-/* ==========================================================
    Scroll: revelado, header y botón flotante
    ========================================================== */
 function setupScroll() {
@@ -498,7 +468,6 @@ function setupScroll() {
 document.addEventListener('DOMContentLoaded', () => {
   setupContact();
   setupCalculator();
-  setupRepos();
   setupScroll();
   setupDemo();
 });
