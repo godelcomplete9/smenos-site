@@ -67,8 +67,20 @@ const CONFIG = {
                  equipmentNote: 'Alta velocidad no incluye el equipo dedicado: se cobra a costo.' },
   },
 
+  // Integraciones a la medida (precio por cada una, MXN + IVA), para cualquier producto
+  integrations: {
+    price: 20000,
+    items: [
+      { title: 'Portales del gobierno: SAT y VUCEM',
+        text: 'Conectamos el agente con el portal para que trabaje con tus documentos de ahí, como facturas (CFDI) o trámites de comercio exterior. {$integrations.price} por cada portal.' },
+      { title: 'Servidores y clientes MCP a la medida',
+        text: 'Para que el agente trabaje con tu software propio o con el CRM o ERP que ya usas, como Odoo. MCP (Model Context Protocol) es el estándar abierto para conectar la IA con otras aplicaciones. {$integrations.price} por cada integración.' },
+    ],
+  },
+
   // Textos editables de la página
   copy: {
+    integrationsLead: 'Para cualquiera de los tres productos: {$integrations.price} por integración, aparte de la instalación. La IA sigue corriendo dentro de tu empresa.',
     heroLine: 'Empieza con el agente local desde {$agente.setup} + {$agente.monthly}/mes',
     maintenance: 'Actualizaciones, soporte remoto y una revisión mensual de los flujos que el agente aprendió.',
     // Tarjeta «Más equipos» (debajo del agente local) y su pregunta frecuente
