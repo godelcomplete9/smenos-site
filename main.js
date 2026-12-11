@@ -31,7 +31,7 @@ const CONFIG = {
   // En los textos, {$ruta} muestra un precio de CONFIG y {ruta} muestra el valor tal cual.
   plans: {
     // 1) Producto base: agente local multiuso (trabaja por tareas, en segundo plano).
-    agente:    { name: 'Agente local',   setup: 9900,  monthly: 1500,
+    agente:    { name: 'Agente local',   setup: 9900,  monthly: 400, // mantenimiento por equipo
                  suggestedEmployees: 3, // al elegirlo, si empleados sigue en el valor por defecto
                  tag: 'Producto base',
                  tagline: 'Un agente que trabaja en segundo plano con tus documentos y te entrega resultados verificados.',
