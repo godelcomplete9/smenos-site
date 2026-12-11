@@ -701,6 +701,32 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
 .plan-entry { border: 2px solid var(--ink); }
 .plan-tag-entry { background: var(--ink); color: var(--paper); }
 
+/* Más equipos: tarjeta secundaria debajo del agente local */
+.plan-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.plan-stack > .plan { flex: 1; }
+.devices {
+  background: var(--paper-3);
+  border: 1px dashed var(--ink-2);
+  border-radius: 16px;
+  padding: 20px 20px 18px;
+  font-size: .93rem;
+}
+.devices h3 { font-size: 1.45rem; margin: 0 0 .3em; }
+.devices-lead { margin: 0 0 12px; font-weight: 600; }
+.devices-sub { margin: 0 0 6px; font-weight: 700; font-size: .86rem; }
+.devices-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 4px; }
+.devices-list li { display: grid; grid-template-columns: 16px 1fr; gap: 6px; }
+.devices-list li::before { content: "—"; color: var(--cenote); font-weight: 800; }
+.devices-example {
+  margin: 0 0 12px; padding: 10px 12px;
+  background: #FBF9F4; border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.devices-fine { margin: 0; font-size: .8rem; color: var(--ink-2); line-height: 1.5; }
+
+.field.is-off .field-head label, .field.is-off input { opacity: .45; }
+.field.is-off input { cursor: not-allowed; }
+
 .plans-note {
   margin-top: 28px;
   padding-left: 20px;

@@ -333,6 +333,15 @@
               <p class="hint" id="plan-hint" aria-live="polite"></p>
             </fieldset>
 
+            <div class="field" data-field="devices">
+              <div class="field-head">
+                <label for="devices-n">Número de equipos</label>
+                <input class="num-input" id="devices-n" type="number" inputmode="numeric" data-key="devices">
+              </div>
+              <input type="range" id="devices-r" data-key="devices" aria-label="Número de equipos (deslizador)">
+              <p class="hint" id="devices-hint" aria-live="polite"></p>
+            </div>
+
             <a class="calc-peek" href="#results" aria-hidden="true" tabindex="-1">
               <span>Ahorro al año <strong id="peek-saving">—</strong></span>
               <span id="peek-payback">—</span>
@@ -438,6 +447,7 @@
         <p class="section-intro reveal">Escalonados: empieza con el agente y suma lo que necesites. El agente local y RAG corren en una laptop que ya tienes; Alta velocidad usa un equipo dedicado que se cobra a costo. Precios «desde», en pesos mexicanos más IVA: una instalación y una mensualidad fija.</p>
 
         <div class="plan-grid">
+          <div class="plan-stack">
           <article class="plan plan-entry reveal" aria-labelledby="p-agente">
             <p class="plan-tag plan-tag-entry" data-tpl="agente.tag">Producto base</p>
             <h3 id="p-agente" data-plan-name="agente">Agente local</h3>
@@ -447,6 +457,16 @@
             <ul class="plan-list" data-list="agente.features"></ul>
             <a class="btn btn-ghost" data-mail="plan:agente" href="#contacto" hidden>Pedir diagnóstico</a>
           </article>
+
+          <aside class="devices reveal" aria-labelledby="devices-title">
+            <h3 id="devices-title">Más equipos</h3>
+            <p class="devices-lead" data-tpl="copy.devicesLead"></p>
+            <p class="devices-sub">Cada equipo adicional incluye:</p>
+            <ul class="devices-list" data-list="copy.devicesIncludes"></ul>
+            <p class="devices-example" data-devices-example="agente"></p>
+            <p class="devices-fine" data-tpl="copy.devicesFine"></p>
+          </aside>
+          </div>
 
           <article class="plan plan-featured reveal" aria-labelledby="p-rag">
             <p class="plan-tag">Nuestra recomendación</p>
@@ -514,6 +534,10 @@
           <details class="reveal">
             <summary>¿Qué tan rápido responde?</summary>
             <p>En una laptop corporativa, la IA avanza a unos 8–10 tokens por segundo (unas 6 palabras). Por eso el agente trabaja por tareas: lo dejas trabajando y recoges el resultado después. En RAG, la respuesta se escribe a ritmo de lectura. Si varias personas preguntan a la vez o necesitas respuestas casi instantáneas, Alta velocidad es para ti.</p>
+          </details>
+          <details class="reveal">
+            <summary>¿Y si quiero el agente en más de una laptop?</summary>
+            <p data-tpl="copy.devicesFaq"></p>
           </details>
           <details class="reveal">
             <summary>¿Funciona sin internet?</summary>

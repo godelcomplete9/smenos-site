@@ -44,7 +44,11 @@ const CONFIG = {
                  ],
                  note: 'Agente local: trabaja por tareas y entrega después. Cuenta solo a quienes usan sus resultados.',
                  employeesHint: 'Con el agente local, cuenta solo a quienes usan sus resultados.',
-                 equipmentNote: 'El agente local corre en una laptop que ya tienes: no hay costo de equipo.' },
+                 equipmentNote: 'El agente local corre en una laptop que ya tienes: no hay costo de equipo.',
+                 // Equipos adicionales (después de la instalación base), por equipo
+                 extraDevice: { setup: 2500, monthly: 400 },
+                 maxDevices: 5,      // equipos por contrato, contando el primero
+                 exampleDevices: 3 }, // ejemplo calculado en la tarjeta «Más equipos»
     // 2) RAG: consultas sobre los documentos de la empresa (antes, plan Empresa).
     rag:       { name: 'RAG',            setup: 25000, monthly: 3500,
                  tagline: 'Consultas en español sobre los documentos de tu empresa, con la fuente de cada dato.',
@@ -67,6 +71,18 @@ const CONFIG = {
   copy: {
     heroLine: 'Empieza con el agente local desde {$agente.setup} + {$agente.monthly}/mes',
     maintenance: 'Actualizaciones, soporte remoto y una revisión mensual de los flujos que el agente aprendió.',
+    // Tarjeta «Más equipos» (debajo del agente local) y su pregunta frecuente
+    devicesLead: 'Después de la instalación base, cada equipo adicional cuesta {$agente.extraDevice.setup} de instalación + {$agente.extraDevice.monthly} al mes de mantenimiento.',
+    devicesIncludes: [
+      'Instalación',
+      'Prueba de rendimiento de esa laptop',
+      'Copia de los flujos que ya aprobaste',
+      'Mantenimiento: actualizaciones y soporte remoto',
+    ],
+    devicesFine: 'La laptop debe cumplir los requisitos mínimos; si no los cumple, te proponemos un equipo dedicado a costo. Los flujos se aprueban una vez y se copian a los demás equipos. Hasta {agente.maxDevices} equipos por contrato; para más equipos o memoria compartida entre usuarios, te recomendamos RAG.',
+    devicesFaq: 'Después de la instalación base, cada equipo adicional cuesta {$agente.extraDevice.setup} de instalación + {$agente.extraDevice.monthly} al mes de mantenimiento. Incluye la instalación, una prueba de rendimiento de esa laptop, la copia de los flujos que ya aprobaste y el mantenimiento (actualizaciones y soporte remoto). Los flujos se aprueban una vez y se copian a los demás equipos. La laptop debe cumplir los requisitos mínimos; si no los cumple, te proponemos un equipo dedicado a costo. Hasta {agente.maxDevices} equipos por contrato; para más equipos o memoria compartida entre usuarios, te recomendamos RAG.',
+    devicesOn: 'El primero va en la instalación base; cada equipo adicional suma {$agente.extraDevice.setup} de instalación + {$agente.extraDevice.monthly}/mes.',
+    devicesOff: 'Los equipos adicionales aplican al agente local. Con {rag.name} y {velocidad.name}, varias personas usan la misma instalación.',
   },
 
   calculator: {
@@ -79,6 +95,7 @@ const CONFIG = {
       hours:     { value: 4,   min: 1,  max: 15,  step: 0.5 },
       cost:      { value: 100, min: 50, max: 400, step: 10 },
       recover:   { value: 50,  min: 20, max: 80,  step: 5 },
+      devices:   { value: 1,   min: 1,  max: null, step: 1 }, // max = agente.maxDevices
     },
   },
 
@@ -200,6 +217,14 @@ function setupContact() {
     const p = CONFIG.plans[el.dataset.planName];
     if (p) el.textContent = p.name;
   });
+  // Ejemplo calculado con los precios actuales (nunca escrito a mano)
+  $$('[data-devices-example]').forEach((el) => {
+    const p = CONFIG.plans[el.dataset.devicesExample];
+    if (!p || !p.extraDevice) return;
+    const n = p.exampleDevices;
+    const c = planCost(p, n);
+    el.innerHTML = `<b>Ejemplo con ${n} equipos:</b> ${money(p.setup)} + ${c.extra} × ${money(p.extraDevice.setup)} = <b>${money(c.setup)}</b> de instalación, y ${money(p.monthly)} + ${c.extra} × ${money(p.extraDevice.monthly)} = <b>${money(c.monthly)}</b> al mes.`;
+  });
 
   const y = $('#year');
   if (y) y.textContent = new Date().getFullYear();
@@ -210,8 +235,19 @@ function setupContact() {
    ========================================================== */
 const state = {};
 
-function computeSavings(s, plan) {
+// Costo de un plan con n equipos: base + (n − 1) equipos adicionales (solo planes con extraDevice).
+function planCost(plan, devices) {
+  const extra = plan.extraDevice ? Math.max(0, Math.min(devices, plan.maxDevices) - 1) : 0;
+  return {
+    extra,
+    setup: plan.setup + extra * (plan.extraDevice ? plan.extraDevice.setup : 0),
+    monthly: plan.monthly + extra * (plan.extraDevice ? plan.extraDevice.monthly : 0),
+  };
+}
+
+function computeSavings(s, basePlan) {
   const C = CONFIG.calculator;
+  const plan = planCost(basePlan, s.devices || 1);
   const horasPerdidas = s.employees * s.hours * C.weeksPerYear;
   const horasRecuperadas = horasPerdidas * (s.recover / 100);
   const jornadas = horasRecuperadas / C.hoursPerDay;
@@ -225,7 +261,8 @@ function computeSavings(s, plan) {
   const meses = divisor > 0 ? plan.setup / divisor : Infinity;
   const conviene = divisor > 0 && meses <= C.paybackLimitMonths;
   return { horasPerdidas, horasRecuperadas, jornadas, ahorroAnual, ahorroMensual,
-    costoAnio1, costoAnio2, netoAnio1, netoAnio2, divisor, meses, conviene };
+    costoAnio1, costoAnio2, netoAnio1, netoAnio2, divisor, meses, conviene,
+    equiposExtra: plan.extra, instalacion: plan.setup, mensualidad: plan.monthly };
 }
 
 function animateValue(el, to, format) {
@@ -252,6 +289,7 @@ function animateValue(el, to, format) {
 
 function setupCalculator() {
   const C = CONFIG.calculator;
+  C.inputs.devices.max = CONFIG.plans.agente.maxDevices;
   Object.entries(C.inputs).forEach(([key, cfg]) => {
     state[key] = cfg.value;
     $$(`[data-key="${key}"]`).forEach((input) => {
@@ -307,15 +345,27 @@ function update() {
   const r = computeSavings(state, plan);
   window.__smenosLast = r; // útil para pruebas
 
-  $$('input[type="range"]').forEach((el) => {
-    const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
-    el.style.setProperty('--fill', `${pct}%`);
-  });
-
   $('#plan-hint').textContent = fill(plan.note);
   $('#employees-hint').textContent = plan.employeesHint
     || 'Personas que consultan archivos de la empresa en su día a día.';
   $('#r-plan').textContent = plan.name;
+
+  // Número de equipos: solo cuenta en planes con equipos adicionales (agente local)
+  const devicesOn = Boolean(plan.extraDevice);
+  $('[data-field="devices"]').classList.toggle('is-off', !devicesOn);
+  $$('[data-key="devices"]').forEach((el) => {
+    el.disabled = !devicesOn;
+    // Sin equipos adicionales se muestra 1; al volver al agente local regresa lo elegido.
+    el.value = devicesOn ? state.devices : 1;
+  });
+  $('#devices-hint').textContent = devicesOn
+    ? fill(CONFIG.copy.devicesOn)
+    : fill(CONFIG.copy.devicesOff);
+
+  $$('input[type="range"]').forEach((el) => {
+    const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
+    el.style.setProperty('--fill', `${pct}%`);
+  });
 
   animateValue($('#r-saving'), r.ahorroAnual, money);
   animateValue($('#r-saving-month'), r.ahorroMensual, (v) => `${money(v)} al mes`);
@@ -357,10 +407,11 @@ function calcMessage(r, plan) {
   const s = state;
   return [
     'Hola, Smenos. Hice mi cálculo en su sitio:',
-    `• Plan: ${plan.name}`,
+    `• Plan: ${plan.name}${plan.extraDevice ? ` en ${1 + r.equiposExtra} equipo${r.equiposExtra ? 's' : ''}` : ''}`,
     `• ${fmtNum.format(s.employees)} empleados, ${fmtNum.format(s.hours)} h/semana buscando, ${money(s.cost)}/h, ${fmtNum.format(s.recover)}% recuperado`,
     `• Horas recuperadas: ${hours(r.horasRecuperadas)} al año (${fmtInt.format(Math.round(r.jornadas))} jornadas)`,
     `• Ahorro estimado: ${money(r.ahorroAnual)} al año (${money(r.ahorroMensual)}/mes)`,
+    `• Instalación: ${money(r.instalacion)} · Mensualidad: ${money(r.mensualidad)}`,
     `• Costo año 1: ${money(r.costoAnio1)} · Neto año 1: ${money(r.netoAnio1)}`,
     r.conviene
       ? `• Se recupera en ${fmtDec1.format(r.meses)} meses · Desde el año 2: ${money(r.netoAnio2)} netos al año`
@@ -378,11 +429,13 @@ function renderFormulas(r, plan) {
     `<b>Horas perdidas al año</b> = ${fmtNum.format(s.employees)} personas × ${fmtNum.format(s.hours)} h a la semana × ${C.weeksPerYear} semanas = ${hours(r.horasPerdidas)}.`,
     `<b>Horas recuperadas</b> = ${hours(r.horasPerdidas)} × ${fmtNum.format(s.recover)}% = ${hours(r.horasRecuperadas)}. Entre ${C.hoursPerDay} h, son ${fmtInt.format(Math.round(r.jornadas))} jornadas de trabajo.`,
     `<b>Ahorro al año</b> = ${hours(r.horasRecuperadas)} × ${money(s.cost)} por hora = ${money(r.ahorroAnual)}. Entre 12, son ${money(r.ahorroMensual)} al mes.`,
-    `<b>Costo del año 1</b> = ${money(plan.setup)} de implementación + ${money(plan.monthly)} × 12 meses = ${money(r.costoAnio1)}. Desde el año 2 solo pagas la mensualidad: ${money(r.costoAnio2)}.`,
+    r.equiposExtra > 0
+      ? `<b>Costo del año 1</b> = (${money(plan.setup)} + ${r.equiposExtra} × ${money(plan.extraDevice.setup)}) de implementación + (${money(plan.monthly)} + ${r.equiposExtra} × ${money(plan.extraDevice.monthly)}) × 12 meses = ${money(r.instalacion)} + ${money(r.mensualidad)} × 12 = ${money(r.costoAnio1)}. Desde el año 2 solo pagas la mensualidad: ${money(r.costoAnio2)}.`
+      : `<b>Costo del año 1</b> = ${money(plan.setup)} de implementación + ${money(plan.monthly)} × 12 meses = ${money(r.costoAnio1)}. Desde el año 2 solo pagas la mensualidad: ${money(r.costoAnio2)}.`,
     `<b>Neto</b> = ahorro − costo: ${money(r.netoAnio1)} el año 1 y ${money(r.netoAnio2)} cada año desde el año 2.`,
     r.divisor > 0
-      ? `<b>Meses para recuperar</b> = ${money(plan.setup)} ÷ (${money(r.ahorroMensual)} de ahorro − ${money(plan.monthly)} de mensualidad) = ${fmtDec1.format(r.meses)} meses.`
-      : `<b>Meses para recuperar</b>: el ahorro mensual (${money(r.ahorroMensual)}) no cubre la mensualidad (${money(plan.monthly)}), así que la implementación no se recupera.`,
+      ? `<b>Meses para recuperar</b> = ${money(r.instalacion)} ÷ (${money(r.ahorroMensual)} de ahorro − ${money(r.mensualidad)} de mensualidad) = ${fmtDec1.format(r.meses)} meses.`
+      : `<b>Meses para recuperar</b>: el ahorro mensual (${money(r.ahorroMensual)}) no cubre la mensualidad (${money(r.mensualidad)}), así que la implementación no se recupera.`,
   ];
   if (plan.equipmentNote) items.push(plan.equipmentNote);
   $('#formulas').innerHTML = items.map((t) => `<li><span>${t}</span></li>`).join('');
