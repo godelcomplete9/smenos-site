@@ -8,7 +8,7 @@ const CONFIG = {
     tagline: 'Si es menos, es más',
   },
 
-  siteUrl: 'https://godelcomplete9.github.io/smenos/',
+  siteUrl: 'https://godelcomplete9.github.io/smenos-site/',
 
   contact: {
     email: '',   // vacío = se ocultan los botones de correo
